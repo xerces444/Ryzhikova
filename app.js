@@ -1,18 +1,9 @@
-const products = [
-  { id: 1, title: 'Ноутбук 15"', category: 'Компьютеры', price: 85000 },
-  { id: 2, title: 'Монитор 27"', category: 'Компьютеры', price: 28000 },
-  { id: 3, title: 'Клавиатура', category: 'Аксессуары', price: 6500 },
-  { id: 4, title: 'Мышь беспроводная', category: 'Аксессуары', price: 2500 },
-  { id: 5, title: 'Наушники', category: 'Аксессуары', price: 3500 },
-  { id: 6, title: 'Коврик для мыши', category: 'Аксессуары', price: 1500 }
-];
-
+let products = [];
 const cart = [];
 
 const catalog = document.getElementById('catalog');
 const cartCount = document.getElementById('cart-count');
 const cartSum = document.getElementById('cart-sum');
-const clearCart = document.getElementById('clear-cart');
 
 function renderProducts() {
   catalog.innerHTML = products.map(p => `
@@ -34,18 +25,21 @@ function renderCart() {
 
 catalog.addEventListener('click', e => {
   if (e.target.tagName !== 'BUTTON') return;
-
-  const product = products.find(
-    p => p.id === Number(e.target.dataset.id)
-  );
-
+  const product = products.find(p => p.id === Number(e.target.dataset.id));
   cart.push(product);
   renderCart();
 });
 
-clearCart.addEventListener('click', () => {
-  cart.length = 0;
-  renderCart();
-});
+async function loadProducts() {
+  try {
+    const response = await fetch('http://localhost:3000/api/products');
+    if (!response.ok) throw new Error('Ошибка сервера: ' + response.status);
+    products = await response.json();
+    renderProducts();
+  } catch (err) {
+    catalog.innerHTML = '<p>Не удалось загрузить товары. Запущен ли сервер?</p>';
+    console.error(err);
+  }
+}
 
-renderProducts();
+loadProducts();
