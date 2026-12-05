@@ -1,37 +1,51 @@
 const products = [
-  { id: 1, title: 'Ноутбук 15"',       category: 'Компьютеры', price: 85000 },
-  { id: 2, title: 'Монитор 27"',       category: 'Компьютеры', price: 28000 },
-  { id: 3, title: 'Клавиатура',        category: 'Аксессуары', price: 6500 },
+  { id: 1, title: 'Ноутбук 15"', category: 'Компьютеры', price: 85000 },
+  { id: 2, title: 'Монитор 27"', category: 'Компьютеры', price: 28000 },
+  { id: 3, title: 'Клавиатура', category: 'Аксессуары', price: 6500 },
   { id: 4, title: 'Мышь беспроводная', category: 'Аксессуары', price: 2500 },
   { id: 5, title: 'Наушники', category: 'Аксессуары', price: 3500 },
-  { id: 6, title: 'Коврик для мыши', category: 'Аксессуары', price: 1000 },
-  { id: 7, title: 'Подставка для наушников', category: 'Аксессуары', price: 1000 }
+  { id: 6, title: 'Коврик для мыши', category: 'Аксессуары', price: 1500 }
 ];
 
+const cart = [];
+
 const catalog = document.getElementById('catalog');
+const cartCount = document.getElementById('cart-count');
+const cartSum = document.getElementById('cart-sum');
+const clearCart = document.getElementById('clear-cart');
 
 function renderProducts() {
   catalog.innerHTML = products.map(p => `
     <div class="card">
       <div class="category">${p.category}</div>
       <h3>${p.title}</h3>
-      <div class="price">${p.price.toLocaleString('ru-RU')} ₽</div>
+      <div class="price">${Number(p.price).toLocaleString('ru-RU')} ₽</div>
       <button data-id="${p.id}">В корзину</button>
     </div>
   `).join('');
 }
 
-renderProducts();
+function renderCart() {
+  cartCount.textContent = cart.length;
+  cartSum.textContent = cart
+    .reduce((sum, p) => sum + Number(p.price), 0)
+    .toLocaleString('ru-RU');
+}
 
-catalog.addEventListener('click', function(event) {
-  const button = event.target.closest('button');
-  if (!button) return;
+catalog.addEventListener('click', e => {
+  if (e.target.tagName !== 'BUTTON') return;
 
   const product = products.find(
-    p => p.id === Number(button.dataset.id)
+    p => p.id === Number(e.target.dataset.id)
   );
 
-  if (product) {
-    console.log(product.title);
-  }
+  cart.push(product);
+  renderCart();
 });
+
+clearCart.addEventListener('click', () => {
+  cart.length = 0;
+  renderCart();
+});
+
+renderProducts();
